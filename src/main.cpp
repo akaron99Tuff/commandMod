@@ -23,9 +23,10 @@ static const StatRow ROWS[] = {
 constexpr int ROW_COUNT = 8;
 
 class CommandsPopup : public Popup {
-protected:
     TextInput* m_inputs[ROW_COUNT] = {};
+    bool m_dragging = false;
 
+protected:
     bool init(float width, float height) {
         if (!Popup::init(width, height))
             return false;
@@ -34,7 +35,7 @@ protected:
 
         auto stats = GameStatsManager::sharedState();
 
-        float y = 105.f;
+        float y = 85.f;
 
         for (int i = 0; i < ROW_COUNT; i++) {
             auto label = CCLabelBMFont::create(
@@ -42,17 +43,17 @@ protected:
                 "bigFont.fnt"
             );
 
-            label->setScale(0.4f);
+            label->setScale(0.38f);
             label->setAnchorPoint({0.f, 0.5f});
 
             m_mainLayer->addChildAtPosition(
                 label,
                 Anchor::Center,
-                {-115.f, y}
+                {-125.f, y}
             );
 
-            auto input = TextInput::create(100.f, "0");
-            input->setScale(0.7f);
+            auto input = TextInput::create(95.f, "0");
+            input->setScale(0.65f);
             input->setFilter("0123456789");
             input->setString(
                 std::to_string(stats->getStat(ROWS[i].stat))
@@ -61,13 +62,13 @@ protected:
             m_mainLayer->addChildAtPosition(
                 input,
                 Anchor::Center,
-                {20.f, y}
+                {15.f, y}
             );
 
             m_inputs[i] = input;
 
             auto sprite = ButtonSprite::create("Set");
-            sprite->setScale(0.6f);
+            sprite->setScale(0.55f);
 
             auto button = CCMenuItemSpriteExtra::create(
                 sprite,
@@ -80,10 +81,10 @@ protected:
             m_buttonMenu->addChildAtPosition(
                 button,
                 Anchor::Center,
-                {110.f, y}
+                {112.f, y}
             );
 
-            y -= 27.f;
+            y -= 24.f;
         }
 
         return true;
@@ -119,13 +120,51 @@ public:
     static CommandsPopup* create() {
         auto popup = new CommandsPopup();
 
-        if (popup->init(280.f, 290.f)) {
+        if (popup->init(320.f, 320.f)) {
             popup->autorelease();
             return popup;
         }
 
         delete popup;
         return nullptr;
+    }
+
+    bool ccTouchBegan(CCTouch* touch, CCEvent* event) override {
+        auto point = m_mainLayer->convertTouchToNodeSpace(touch);
+        auto size = m_mainLayer->getContentSize();
+
+        // Drag only from the top header area
+        if (point.x >= 0.f &&
+            point.x <= size.width &&
+            point.y >= size.height - 45.f &&
+            point.y <= size.height) {
+
+            m_dragging = true;
+            return true;
+        }
+
+        return Popup::ccTouchBegan(touch, event);
+    }
+
+    void ccTouchMoved(CCTouch* touch, CCEvent* event) override {
+        if (m_dragging) {
+            this->setPosition(
+                ccpAdd(this->getPosition(), touch->getDelta())
+            );
+            return;
+        }
+
+        Popup::ccTouchMoved(touch, event);
+    }
+
+    void ccTouchEnded(CCTouch* touch, CCEvent* event) override {
+        m_dragging = false;
+        Popup::ccTouchEnded(touch, event);
+    }
+
+    void ccTouchCancelled(CCTouch* touch, CCEvent* event) override {
+        m_dragging = false;
+        Popup::ccTouchCancelled(touch, event);
     }
 };
 
@@ -135,7 +174,6 @@ class $modify(CommandsMenuLayer, MenuLayer) {
             return false;
 
         auto menu = CCMenu::create();
-
         if (!menu)
             return true;
 
