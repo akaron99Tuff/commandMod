@@ -47,56 +47,54 @@ public:
         this->setTouchEnabled(true);
         this->setTouchPriority(-500);
 
-        auto winSize = CCDirector::sharedDirector()->getWinSize();
-
         this->setContentSize({310.f, 310.f});
+
+        auto win = CCDirector::sharedDirector()->getWinSize();
+
         this->setPosition({
-            (winSize.width - 310.f) / 2.f,
-            (winSize.height - 310.f) / 2.f
+            (win.width - 310.f) / 2.f,
+            (win.height - 310.f) / 2.f
         });
 
-        auto background = CCLayerColor::create(
-            ccc4(9, 8, 17, 245),
+        // Main background
+        auto bg = CCLayerColor::create(
+            ccc4(8, 7, 15, 245),
             310.f,
             310.f
         );
-        this->addChild(background);
+        this->addChild(bg);
 
+        // Purple top border
         auto border = CCLayerColor::create(
-            ccc4(91, 55, 145, 255),
+            ccc4(130, 65, 210, 255),
             310.f,
-            2.f
+            3.f
         );
-        border->setPosition({0.f, 308.f});
+        border->setPosition({0.f, 307.f});
         this->addChild(border);
 
+        // Header
         auto title = CCLabelBMFont::create(
-            "VOID // COMMANDS",
+            "VOID",
             "bigFont.fnt"
         );
-        title->setScale(0.55f);
         title->setAnchorPoint({0.f, 0.5f});
         title->setPosition({15.f, 285.f});
+        title->setScale(0.65f);
+        title->setColor({190, 130, 255});
         this->addChild(title);
 
         auto subtitle = CCLabelBMFont::create(
-            "GEOMETRY DASH CONTROL PANEL",
+            "COMMANDS // CONTROL PANEL",
             "goldFont.fnt"
         );
-        subtitle->setScale(0.27f);
         subtitle->setAnchorPoint({0.f, 0.5f});
-        subtitle->setPosition({15.f, 265.f});
+        subtitle->setPosition({15.f, 263.f});
+        subtitle->setScale(0.3f);
         this->addChild(subtitle);
 
-        auto closeSprite = ButtonSprite::create(
-            "X",
-            30,
-            true,
-            "goldFont.fnt",
-            "GJ_button_04.png",
-            30.f,
-            0.7f
-        );
+        // Close button
+        auto closeSprite = ButtonSprite::create("X");
 
         auto closeButton = CCMenuItemSpriteExtra::create(
             closeSprite,
@@ -108,10 +106,10 @@ public:
         menu->setPosition({0.f, 0.f});
         closeButton->setPosition({290.f, 285.f});
         menu->addChild(closeButton);
-        this->addChild(menu, 10);
+        this->addChild(menu, 5);
 
+        // Stat rows
         auto stats = GameStatsManager::sharedState();
-
         float y = 225.f;
 
         for (int i = 0; i < ROW_COUNT; i++) {
@@ -120,6 +118,7 @@ public:
                 280.f,
                 24.f
             );
+
             row->setPosition({15.f, y - 10.f});
             this->addChild(row);
 
@@ -127,9 +126,11 @@ public:
                 ROWS[i].label,
                 "bigFont.fnt"
             );
-            label->setScale(0.32f);
+
             label->setAnchorPoint({0.f, 0.5f});
-            label->setPosition({23.f, y + 2.f});
+            label->setScale(0.32f);
+            label->setPosition({22.f, y + 2.f});
+            label->setColor({190, 170, 220});
             this->addChild(label);
 
             auto input = TextInput::create(75.f, "0");
@@ -143,15 +144,8 @@ public:
             this->addChild(input);
             m_inputs[i] = input;
 
-            auto setSprite = ButtonSprite::create(
-                "SET",
-                35,
-                true,
-                "goldFont.fnt",
-                "GJ_button_04.png",
-                30.f,
-                0.65f
-            );
+            auto setSprite = ButtonSprite::create("SET");
+            setSprite->setScale(0.65f);
 
             auto setButton = CCMenuItemSpriteExtra::create(
                 setSprite,
@@ -166,13 +160,15 @@ public:
             y -= 27.f;
         }
 
+        // Footer
         auto footer = CCLabelBMFont::create(
             "VOID SYSTEM // V1.0",
             "bigFont.fnt"
         );
+
         footer->setScale(0.28f);
         footer->setPosition({155.f, 12.f});
-        footer->setColor({160, 125, 210});
+        footer->setColor({150, 105, 200});
         this->addChild(footer);
 
         return true;
@@ -208,12 +204,10 @@ public:
         this->removeFromParentAndCleanup(true);
     }
 
-    bool ccTouchBegan(
-        CCTouch* touch,
-        CCEvent* event
-    ) override {
-        auto point = this->convertTouchToNodeSpace(touch);
+    bool ccTouchBegan(CCTouch* touch, CCEvent* event) override {
+        auto point = convertTouchToNodeSpace(touch);
 
+        // Drag from header only
         if (point.x >= 0.f &&
             point.x <= 310.f &&
             point.y >= 250.f &&
@@ -227,18 +221,12 @@ public:
         return CCLayer::ccTouchBegan(touch, event);
     }
 
-    void ccTouchMoved(
-        CCTouch* touch,
-        CCEvent* event
-    ) override {
+    void ccTouchMoved(CCTouch* touch, CCEvent* event) override {
         if (m_dragging) {
             auto current = touch->getLocation();
             auto delta = ccpSub(current, m_lastTouch);
 
-            this->setPosition(
-                ccpAdd(this->getPosition(), delta)
-            );
-
+            setPosition(ccpAdd(getPosition(), delta));
             m_lastTouch = current;
             return;
         }
@@ -246,18 +234,12 @@ public:
         CCLayer::ccTouchMoved(touch, event);
     }
 
-    void ccTouchEnded(
-        CCTouch* touch,
-        CCEvent* event
-    ) override {
+    void ccTouchEnded(CCTouch* touch, CCEvent* event) override {
         m_dragging = false;
         CCLayer::ccTouchEnded(touch, event);
     }
 
-    void ccTouchCancelled(
-        CCTouch* touch,
-        CCEvent* event
-    ) override {
+    void ccTouchCancelled(CCTouch* touch, CCEvent* event) override {
         m_dragging = false;
         CCLayer::ccTouchCancelled(touch, event);
     }
@@ -268,6 +250,9 @@ class $modify(CommandsMenuLayer, MenuLayer) {
         if (!MenuLayer::init())
             return false;
 
+        auto menu = CCMenu::create();
+        menu->setPosition({0.f, 0.f});
+
         auto sprite = ButtonSprite::create("VOID");
 
         auto button = CCMenuItemSpriteExtra::create(
@@ -276,14 +261,14 @@ class $modify(CommandsMenuLayer, MenuLayer) {
             menu_selector(CommandsMenuLayer::openVoid)
         );
 
-        auto menu = CCMenu::create();
-        menu->setPosition({0.f, 0.f});
+        button->setID("commandsmod-button");
 
         auto size = CCDirector::sharedDirector()->getWinSize();
 
+        // Above the player profile
         button->setPosition({
-            size.width / 2.f - 45.f,
-            size.height / 2.f + 90.f
+            100.f,
+            size.height / 2.f + 105.f
         });
 
         menu->addChild(button);
@@ -293,9 +278,14 @@ class $modify(CommandsMenuLayer, MenuLayer) {
     }
 
     void openVoid(CCObject*) {
+        if (this->getChildByID("void-gui"))
+            return;
+
         auto gui = VoidGUI::create();
 
-        if (gui)
+        if (gui) {
+            gui->setID("void-gui");
             this->addChild(gui, 100);
+        }
     }
 };
