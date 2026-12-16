@@ -85,4 +85,14 @@ protected:
     }
 
     void ccTouchMoved(CCTouch* touch, CCEvent* event) override {
-        if
+        if (m_dragging) {
+            m_mainLayer->setPosition(
+                ccpAdd(m_mainLayer->getPosition(), touch->getDelta()));
+            return;
+        }
+        Popup::ccTouchMoved(touch, event);
+    }
+
+    void ccTouchEnded(CCTouch* touch, CCEvent* event) override {
+        if (m_dragging) {
+            m_dr
