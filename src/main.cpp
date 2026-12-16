@@ -5,6 +5,7 @@
 
 using namespace geode::prelude;
 
+// Names are the likely GD ones. Any that fail to build need checking.
 struct Currency {
     const char* label;
     std::function<int()> get;
@@ -19,13 +20,13 @@ static std::vector<Currency> currencies() {
     };
 }
 
-class CommandsPopup : public Popup<> {
+class CommandsPopup : public Popup {
     std::vector<TextInput*> m_inputs;
 
 public:
     static CommandsPopup* create() {
         auto ret = new CommandsPopup();
-        if (ret && ret->initAnchored(260.f, 220.f)) {
+        if (ret && ret->init(260.f, 220.f)) {
             ret->autorelease();
             return ret;
         }
@@ -33,7 +34,11 @@ public:
         return nullptr;
     }
 
-    bool setup() override {
+protected:
+    bool init(float width, float height) {
+        if (!Popup::init(width, height))
+            return false;
+
         this->setTitle("commandsMod");
         auto list = currencies();
         float y = 100.f;
@@ -53,45 +58,4 @@ public:
             auto applyBtn = CCMenuItemSpriteExtra::create(
                 ButtonSprite::create("Apply"), this, menu_selector(CommandsPopup::onApply));
             applyBtn->setTag(static_cast<int>(m_inputs.size() - 1));
-            auto menu = CCMenu::createWithItem(applyBtn);
-            menu->setPosition({90.f, y});
-            m_mainLayer->addChild(menu);
-
-            y -= 40.f;
-        }
-        return true;
-    }
-
-    void onApply(CCObject* sender) {
-        int idx = static_cast<CCNode*>(sender)->getTag();
-        if (idx < 0 || idx >= static_cast<int>(m_inputs.size())) return;
-
-        std::string text = m_inputs[idx]->getString();
-        if (text.empty()) return;
-
-        try {
-            int value = std::stoi(text);
-            currencies()[idx].set(value);
-            FLAlertLayer::create("Done", "Value set.", "OK")->show();
-        } catch (...) {
-            FLAlertLayer::create("Error", "Enter a number.", "OK")->show();
-        }
-    }
-};
-
-class $modify(CommandsMenu, MenuLayer) {
-    bool init() {
-        if (!MenuLayer::init()) return false;
-
-        auto btn = CCMenuItemSpriteExtra::create(
-            ButtonSprite::create("Cmds"), this, menu_selector(CommandsMenu::onOpen));
-        auto menu = CCMenu::createWithItem(btn);
-        menu->setPosition({60.f, 60.f});
-        this->addChild(menu);
-        return true;
-    }
-
-    void onOpen(CCObject*) {
-        CommandsPopup::create()->show();
-    }
-};
+            auto menu = CCMenu::createWithItem(a
